@@ -13,7 +13,8 @@ Config.now_if_args(function()
     'yamlls',
     'hls',
     'ty',
-    'copilot'
+    'copilot',
+    'expert'
   }
 
   vim.lsp.config('*', {
