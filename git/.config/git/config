@@ -106,7 +106,7 @@
   rbi = "!f() { git fetch origin && git rebase -i origin/master; }; f"
   #############
   w = "!f() { git worktree list | fzf --height=40% --reverse --prompt='worktree> ' --preview='git -C {1} log --oneline --color=always -8' \"$@\" | awk '{print $1}'; }; f"
-  wr = !git wsel -m | xargs -r -n1 git worktree remove
+  wr = !git w -m | xargs -r -n1 git worktree remove
   wp = worktree prune
 [mergetool "codediff"]
   cmd = nvim \"$MERGED\" -c \"CodeDiff merge \\\"$MERGED\\\"\"

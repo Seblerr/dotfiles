@@ -61,6 +61,19 @@ map('n', '<leader>fC', '<Cmd>Pick git_commits path="%"<CR>', { desc = 'Commits (
 map('n', '<leader>fd', '<Cmd>Pick diagnostic scope="current"<CR>', { desc = 'Diagnostics (buffer)' })
 map('n', '<leader>fD', '<Cmd>Pick diagnostic scope="all"<CR>', { desc = 'Diagnostics (workspace)' })
 map('n', '<leader>ff', '<Cmd>Pick files<CR>', { desc = 'Files' })
+map('n', '<leader>f.', function()
+  MiniPick.builtin.cli(
+    { command = { 'rg', '--files', '--color=never', '--hidden', '-g', '!.git' } },
+    {
+      source = {
+        name = 'Files (hidden)',
+        show = function(buf_id, items, query)
+          MiniPick.default_show(buf_id, items, query, { show_icons = true })
+        end,
+      },
+    }
+  )
+end, { desc = 'Files (incl. hidden)' })
 map('n', '<leader>fF', '<Cmd>Pick git_files<CR>', { desc = 'Git files' })
 map('n', '<leader>fg', '<Cmd>Pick grep_live<CR>', { desc = 'Live grep' })
 map('n', '<leader>fG', '<Cmd>Pick grep<CR>', { desc = 'Grep pattern' })
