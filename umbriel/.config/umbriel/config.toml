@@ -24,7 +24,8 @@ files = []
 # https://docs.noctalia.dev/umbriel/configuration/#general
 #
 [general]
-autostart = ["noctalia"]
+autostart = ["noctalia", "gpu-screen-recorder"]
+show_cheatsheet = false
 # xwayland = false
 # Sharp X11 apps and games on scaled outputs; they see physical resolutions.
 # xwayland_native_resolution = true
@@ -38,6 +39,16 @@ autostart = ["noctalia"]
 # nvidia_sync_workaround = false
 # Modal dialogs hang on their parent window and follow it. Turn this off to keep them ordinary windows.
 # attach_modal_dialogs = false
+
+# ==============================================================================
+# Environment
+# https://docs.noctalia.dev/umbriel/configuration/#environment
+# Needs an Umbriel restart.
+#
+[environment]
+PROTON_ENABLE_WAYLAND = "1"
+PROTON_ENABLE_HDR = "1"
+PROTON_FSR4_UPGRADE = "1"
 
 # ==============================================================================
 # Lid events
@@ -64,24 +75,35 @@ autostart = ["noctalia"]
 # Outputs
 # Outputs are machine-specific. Run `umbriel outputs` to find names and modes.
 # https://docs.noctalia.dev/umbriel/outputs/
-#
 [output.DP-1]
 mode = "3440x1440@359.977"
-# position = [0, 0]
-# scale = 1.25
-# vrr = "fullscreen"
-# hdr = "auto"
+position = [1728, 816]
+focus_at_startup = true
+hdr = "auto"
 # sdr_transfer = "gamma22" # Or "srgb" for piecewise SDR decoding in HDR.
 # color_profile = "edid" # Or an ICC path. sdr_gamut = "srgb" enables SDR LUT mapping and optional vcgt calibration.
 # sdr_gamut = "srgb" # Map untagged SDR into the panel gamut; "native" stages no mapping.
+
+[output."DP-2"]
+mode = "3840x2160@59.997"
+transform = "90"
+position = [0, 0]
+scale = 1.25
 
 # ==============================================================================
 # Appearance
 # Blur uses a smaller radius than the built-in default.
 # https://docs.noctalia.dev/umbriel/appearance/
 #
+[appearance]
+border_width = 3
+
 [appearance.blur]
 radius = 3
+
+[colors.border]
+focused = "#7fc8ffff"
+unfocused = "#505050ff"
 
 # Applications using ext_background_effect_v1 ask for blur on their own surface.
 # Set to false to ignore their requests by default; window rules can override it.
@@ -171,11 +193,17 @@ radius = 3
 #
 [input.keyboard]
 numlock_toggle = true
+layout = "se(nodeadkeys),us"
+options = "caps:escape"
+
+[input.mouse]
+accel_profile = "flat"
+sensitivity = 0.25
 
 # Focus can follow the pointer across tiled, floating, and pinned windows.
-#
-# [input.focus]
-# follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses after layout and workspace changes.
+[input.focus]
+follows_mouse = "sloppy" # "off", "sloppy", or "always"; always also refocuses after layout and workspace changes.
+follows_mouse_max_scroll = 0.95
 # hover_raises = false # Hover focuses only; clicks and keybinds raise.
 # hover_raise_delay_ms = 500 # Focus immediately, raise after staying over a window for 500 ms.
 # refocus_raises = false # Refocused windows (workspace/output switches, unfocusing layers, etc) only focus and do not raise the window.
@@ -215,6 +243,16 @@ numlock_toggle = true
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+"Mod+B" = { action = "spawn firefox", repeat = false }
+"Mod+E" = { action = "spawn ghostty -e yazi", repeat = false }
+"Mod+Alt+L" = { action = "spawn swaylock", repeat = false }
+"Mod+Shift+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+Shift+A" = { action = "spawn noctalia msg screenshot-annotate", repeat = false }
+"Alt+Tab" = "spawn noctalia msg window-switcher hold"
+"Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
+"Mod+G" = "keyboard-layout-next"
+"Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
 
 # Media, volume and brightness keys from any input device, routed through the
 # Noctalia shell so its OSDs show. Safe while the session is locked.
@@ -222,6 +260,7 @@ numlock_toggle = true
 "XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
 "XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
 "XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
 "XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
 "XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
 "XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
@@ -233,23 +272,47 @@ numlock_toggle = true
 "Mod+Down" = "window-focus-down"
 "Mod+Up" = "window-focus-up"
 "Mod+Right" = "window-focus-right"
-"Mod+H" = "window-focus-left"
-"Mod+J" = "window-focus-down"
-"Mod+K" = "window-focus-up"
-"Mod+L" = "window-focus-right"
+"Mod+H" = "window-focus-or-output-left"
+"Mod+J" = "window-focus-or-workspace-down"
+"Mod+K" = "window-focus-or-workspace-up"
+"Mod+L" = "window-focus-or-output-right"
 "Mod+F1" = "window-focus-next"
 "Mod+Shift+Left" = "column-move-left"
 "Mod+Shift+Down" = "window-move-down"
 "Mod+Shift+Up" = "window-move-up"
 "Mod+Shift+Right" = "column-move-right"
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+Down" = "window-move-down"
+"Mod+Ctrl+Up" = "window-move-up"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Ctrl+H" = "window-move-or-output-left"
+"Mod+Ctrl+J" = "window-move-or-workspace-down"
+"Mod+Ctrl+K" = "window-move-or-workspace-up"
+"Mod+Ctrl+L" = "window-move-or-output-right"
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+"Mod+Shift+H" = "output-focus-left"
+"Mod+Shift+J" = "output-focus-down"
+"Mod+Shift+K" = "output-focus-up"
+"Mod+Shift+L" = "output-focus-right"
+"Mod+Ctrl+Shift+Left" = "window-move-to-output-left"
+"Mod+Ctrl+Shift+Down" = "window-move-to-output-down"
+"Mod+Ctrl+Shift+Up" = "window-move-to-output-up"
+"Mod+Ctrl+Shift+Right" = "window-move-to-output-right"
+"Mod+Ctrl+Shift+H" = "window-move-to-output-left"
+"Mod+Ctrl+Shift+J" = "window-move-to-output-down"
+"Mod+Ctrl+Shift+K" = "window-move-to-output-up"
+"Mod+Ctrl+Shift+L" = "window-move-to-output-right"
 
 # Window state and layout
 "Mod+T" = { action = "window-toggle-floating", repeat = false }
 "Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
-"Mod+P" = { action = "window-toggle-pinned", repeat = false }
+"Mod+Shift+P" = { action = "window-toggle-pinned", repeat = false }
 "Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
-"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
-"Mod+Ctrl+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Alt+F" = { action = "window-toggle-windowed-fullscreen", repeat = false }
 "Mod+R" = "window-cycle-primary-extent"
 "Mod+Shift+R" = "window-cycle-primary-extent-back"
@@ -261,19 +324,24 @@ numlock_toggle = true
 "Mod+Period" = "window-consume-right"
 "Mod+Ctrl+Comma" = "window-consume-from-left"
 "Mod+Ctrl+Period" = "window-consume-from-right"
-# Needs layout.mode = "dwindle".
-# "Mod+Alt+T" = "layout-toggle-split"
 "Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+C" = "column-center"
+"Mod+Ctrl+R" = "window-set-secondary-extent 1"
+"Mod+V" = { action = "overview-toggle", repeat = false }
 "Mod+Alt+Right" = "column-focus-tab-next"
 "Mod+Alt+Left" = "column-focus-tab-previous"
 "Mod+WheelUp" = "window-focus-left"
 "Mod+WheelDown" = "window-focus-right"
+"Mod+WheelLeft" = "window-focus-left"
+"Mod+WheelRight" = "window-focus-right"
+"Mod+Ctrl+WheelLeft" = "column-move-left"
+"Mod+Ctrl+WheelRight" = "column-move-right"
+"Mod+MouseMiddle" = "layout-scroll-drag"
 # Magnify the output under the pointer, following it.
 "Mod+Ctrl+WheelUp" = "zoom-in"
 "Mod+Ctrl+WheelDown" = "zoom-out"
 "Mod+O" = { action = "overview-toggle", repeat = false }
-# Optional live window overview, independent of the workspace overview.
-# "Mod+Shift+O" = { action = "overview-toggle spread", repeat = false }
+"Mod+Shift+V" = { action = "overview-toggle spread", repeat = false }
 
 # Workspaces
 # Default binds use positional `--index` slots on the current output (for dynamic workspaces).
@@ -299,6 +367,8 @@ numlock_toggle = true
 "Mod+7" = "workspace-switch --index 7"
 "Mod+8" = "workspace-switch --index 8"
 "Mod+9" = "workspace-switch --index 9"
+"Mod+N" = "workspace-next"
+"Mod+P" = "workspace-previous"
 "Mod+Shift+1" = "window-move-to-workspace --index 1"
 "Mod+Shift+2" = "window-move-to-workspace --index 2"
 "Mod+Shift+3" = "window-move-to-workspace --index 3"
@@ -309,10 +379,10 @@ numlock_toggle = true
 "Mod+Shift+8" = "window-move-to-workspace --index 8"
 "Mod+Shift+9" = "window-move-to-workspace --index 9"
 # Scratchpad
-"Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
-"Mod+Space" = "scratchpad-toggle"
-"Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad", repeat = false }
-"Mod+Tab" = "scratchpad-focus-next"
+# "Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
+"Mod+Space" = "scratchpad-toggle music"
+# "Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad", repeat = false }
+# "Mod+Tab" = "scratchpad-focus-next"
 
 # ==============================================================================
 # Layout
@@ -412,9 +482,55 @@ default_position = { x = 20, y = 20, anchor = "bottom_right" }
 
 [[window_rule]]
 match.title = "^notificationtoasts_.+_desktop"
-default_position = { x = 0, y = 0, anchor = "bottom_right" }
+default_position = { x = 10, y = 10, anchor = "bottom_right" }
 default_focused = false
 default_pinned = true
+
+# From niri
+[[window_rule]]
+match.app_id = ["^org[.]gnome[.]Calculator$", "^steam_app_250900$"]
+default_floating = true
+
+[[window_rule]]
+match.title = ["^gsr ui$", "^Volume Control$"]
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "^Friends List$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^dev[.]noctalia[.]Noctalia[.]Settings$"
+default_floating = true
+default_floating_size_px = { width = 1080, height = 920 }
+
+[[window_rule]]
+match.app_id = ["^discord$", "^Spotify$"]
+default_output = "DP-1"
+
+# Games
+[[window_rule]]
+match.app_id = ["^steam_app_[0-9]+$", "^cs2$", "^wow.exe$"]
+default_output = "DP-1"
+default_fullscreen = true
+vrr = "always"
+border_width = 0
+shadow = false
+
+# Anchored at the end: browser tabs about the game end with the browser's name instead.
+[[window_rule]]
+match.title = ['Rocket League.*Cooked\)$', "^Steam Big Picture Mode$"]
+default_output = "DP-1"
+default_fullscreen = true
+vrr = "fullscreen"
+border_width = 0
+shadow = false
+
+[[window_rule]]
+match.app_id = "com.github.iwalton3.jellyfin-mpv-shim"
+default_output = "DP-1"
+hdr = "on"
 
 # Keep game menus inside their window; a focus or workspace keybind releases the pointer.
 # [[window_rule]]
@@ -462,9 +578,9 @@ default_pinned = true
 # default_scrolling_extent = 1
 
 # Named scratchpads can launch an application when toggled while empty.
-# [[scratchpad]]
-# name = "music"
-# spawn_when_empty = "spotify"
+[[scratchpad]]
+name = "music"
+spawn_when_empty = "spotify"
 # Hide the scratchpad when its last window closes, so the next toggle relaunches.
 # hide_when_empty = true
 # Preserve each window's current size proportions when moving between monitors.
@@ -476,14 +592,14 @@ default_pinned = true
 # Tile the scratchpad's windows instead of floating them; takes the [[workspace]] layout keys.
 # layout.mode = "dwindle"
 
-# [[window_rule]]
-# match.app_id = "^spotify$"
-# default_scratchpad = "music"
+[[window_rule]]
+match.app_id = "^spotify$"
+default_scratchpad = "music"
 
 # Keep Firefox's fullscreen video inside its tile or floating window.
-# [[window_rule]]
-# match.app_id = "^firefox$"
-# windowed_fullscreen = true
+[[window_rule]]
+match.app_id = "^firefox$"
+windowed_fullscreen = true
 
 # Give scratchpad windows their own border colors.
 # [[window_rule]]
@@ -543,10 +659,11 @@ blur_optimized = false
 # all_workspaces = true
 # all_outputs = true
 #
+[overview]
+zoom = 0.25
+
 [hot_corners.top_left]
-enabled = true
-delay_ms = 500
-action = "overview-open"
+enabled = false
 
 # Window-rule opacity and blur fade on focus changes by default. Disable this
 # independently of border fades, or choose its own duration and curve.
